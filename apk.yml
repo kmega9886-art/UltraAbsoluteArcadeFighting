@@ -1,1 +1,28 @@
-github/workflows/apk.yml
+name: Buat APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Bongkar proyek
+        run: unzip -o proyek-apk.zip -d proyek
+      - name: Masukkan library 3D agar bisa offline
+        run: |
+          cd proyek/app/src/main/assets
+          curl -fsSL -o three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' index.html
+      - name: Rakit APK
+        run: gradle -p proyek assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UltraArcade-APK
+          path: proyek/app/build/outputs/apk/debug/app-debug.apk
